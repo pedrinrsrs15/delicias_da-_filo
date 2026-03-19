@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delícias da Filó</title>
+  <style>
+    body { font-family: Arial; margin: 0; background: #fff8dc; }
+    header { background: #6b3e26; color: white; padding: 15px; text-align: center; }
+    .container { padding: 15px; }
+    .card { background: white; border-radius: 12px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    .btn { display:block; margin-top:10px; padding:12px; background:green; color:white; text-align:center; border-radius:8px; text-decoration:none; font-weight:bold; border:none; }
+    .category { font-weight:bold; font-size:20px; margin-top:25px; }
+    .top { background:#ffe4b5; padding:10px; text-align:center; font-weight:bold; }
+    .fixed { position:fixed; bottom:15px; right:15px; background:green; color:white; padding:15px; border-radius:50px; font-weight:bold; }
+    .cartBox { position:fixed; bottom:15px; left:15px; background:black; color:white; padding:15px; border-radius:10px; }
+    select, input { width:100%; padding:8px; margin-top:8px; }
+  </style>
+</head>
+
+<body>
+
+<header>
+  🍫 Delícias da Filó
+  <div style="font-size:14px;">Monte seu pedido completo</div>
+</header>
+
+<div class="top">⏰ Encomendas até dia 6 • Garanta já!</div>
+
+<div class="container" id="produtos"></div>
+
+<div class="container">
+  <h3>🧍 Seus dados</h3>
+  <input id="nome" placeholder="Seu nome">
+  <input id="endereco" placeholder="Endereço de entrega">
+
+  <label>Entrega ou retirada:</label>
+  <select id="tipo">
+    <option>Entrega</option>
+    <option>Retirada</option>
+  </select>
+
+  <label>Forma de pagamento:</label>
+  <select id="pagamento">
+    <option>Pix</option>
+    <option>Dinheiro</option>
+    <option>Cartão</option>
+  </select>
+</div>
+
+<div class="cartBox" onclick="finalizar()">
+  🧾 Finalizar
+  <div id="total">Total: R$ 0</div>
+</div>
+
+<a class="fixed" href="#">🛒 Pedir agora</a>
+
+<script>
+let carrinho = [];
+let total = 0;
+
+const produtos = [
+  {nome: "Ovo Tradicional 150g", preco: 40},
+  {nome: "Ovo Tradicional 250g", preco: 50},
+  {nome: "Ovo Trufado 250g", preco: 55},
+  {nome: "Ovo Trufado 500g", preco: 100},
+  {nome: "Ovo de Colher 250g", preco: 55},
+  {nome: "Ovo de Colher 500g", preco: 100}
+];
+
+const sabores = ["Brigadeiro","Coco","Ninho","Maracujá","Nutella","Oreo","Kinder","Bis"];
+
+const container = document.getElementById("produtos");
+
+produtos.forEach((p, i) => {
+  const div = document.createElement("div");
+  div.className = "card";
+
+  div.innerHTML = `
+    <h3>${p.nome}</h3>
+    <p>R$ ${p.preco}</p>
+
+    <label>Sabor:</label>
+    <select id="sabor${i}">
+      ${sabores.map(s => `<option>${s}</option>`).join("")}
+    </select>
+
+    <button class="btn" onclick="addCarrinho(${i})">Adicionar</button>
+  `;
+
+  container.appendChild(div);
+});
+
+function addCarrinho(i) {
+  const sabor = document.getElementById(`sabor${i}`).value;
+  const produto = produtos[i];
+
+  carrinho.push(`${produto.nome} - ${sabor}`);
+  total += produto.preco;
+
+  document.getElementById("total").innerText = `Total: R$ ${total}`;
+  alert("Adicionado!");
+}
+
+function finalizar() {
+  if(carrinho.length === 0) return alert("Carrinho vazio!");
+
+  const nome = document.getElementById("nome").value;
+  const endereco = document.getElementById("endereco").value;
+  const tipo = document.getElementById("tipo").value;
+  const pagamento = document.getElementById("pagamento").value;
+
+  const texto = encodeURIComponent(
+    `Pedido:%0A${carrinho.join("%0A")}%0A%0ATotal: R$ ${total}%0A%0ANome: ${nome}%0AEndereço: ${endereco}%0ATipo: ${tipo}%0APagamento: ${pagamento}`
+  );
+
+  window.open(`https://wa.me/5531990900541?text=${texto}`);
+}
+</script>
+
+</body>
+</html>
